@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  image       String?
+  parentId    String?
+  parent      Category?  @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryToCategory")
+  products    Product[]
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+  @@index([slug])
+}
+
+model Product {
+  id                            String        @id @default(cuid())
+  title                         String
+  slug                          String        @unique
+  description                   String?
+  price                         Float         @default(0)
+  compareAt                     Float?
+  costPerItem                   Float?
+  sku                           String?
+  barcode                       String?
+  quantity                      Int           @default(0)
+  trackQuantity                 Boolean       @default(true)
+  continueSellingWhenOutOfStock Boolean       @default(false)
+  categoryId                    String?
+  category                      Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images                        String[]      @default([])
+  status                        ProductStatus @default(DRAFT)
+  tags                          String[]      @default([])
+  collections                   String[]      @default([])
+  vendor                        String?
+  productType                   String?
+  weight                        Float?
+  weightUnit                    String        @default("kg")
+  physicalProduct               Boolean       @default(true)
+  themeTemplate                 String        @default("product")
+  seoTitle                      String?
+  seoDescription                String?
+  isActive                      Boolean       @default(true)
+  createdAt                     DateTime      @default(now())
+  updatedAt                     DateTime      @updatedAt
+
+  @@index([categoryId])
+  @@index([slug])
+  @@index([status])
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
